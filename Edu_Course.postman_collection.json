@@ -1,0 +1,142 @@
+{
+  "info": {
+    "name": "Edu Course API - Mission BE2 + BE3",
+    "description": "REST API Edu Course (Node.js + Express + MySQL). BE2: CRUD. BE3: Auth (register/login/JWT), middleware, query params (filter/sort/search), verify-email, upload image. Set {{base_url}} = http://localhost:3000/api. Setelah Login, {{token}} terisi otomatis.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "BE3 - Auth",
+      "item": [
+        {
+          "name": "1. Register (POST /register)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"fullname\": \"Rina Melati\",\n  \"username\": \"rina\",\n  \"email\": \"rina@educourse.id\",\n  \"password\": \"rahasia123\"\n}" },
+            "url": "{{base_url}}/register"
+          }
+        },
+        {
+          "name": "2. Login (POST /login)  -> simpan token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "  console.log('Token tersimpan ke {{token}}');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"rina@educourse.id\",\n  \"password\": \"rahasia123\"\n}" },
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "3. Verify Email (GET /verify-email?token=)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/verify-email?token=GANTI_DENGAN_TOKEN_DARI_EMAIL",
+              "host": [ "{{base_url}}" ],
+              "path": [ "verify-email" ],
+              "query": [ { "key": "token", "value": "GANTI_DENGAN_TOKEN_DARI_EMAIL" } ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "BE3 - Protected & Query Params",
+      "item": [
+        {
+          "name": "GET /courses (PROTECTED, pakai token)",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": "{{base_url}}/courses"
+          }
+        },
+        {
+          "name": "FILTER  GET /course?topic=desain",
+          "request": { "method": "GET", "url": "{{base_url}}/course?topic=desain" }
+        },
+        {
+          "name": "SEARCH  GET /course?search=digital",
+          "request": { "method": "GET", "url": "{{base_url}}/course?search=digital" }
+        },
+        {
+          "name": "SORT    GET /course?sortBy=price&order=desc",
+          "request": { "method": "GET", "url": "{{base_url}}/course?sortBy=price&order=desc" }
+        }
+      ]
+    },
+    {
+      "name": "BE3 - Upload",
+      "item": [
+        {
+          "name": "POST /upload (form-data: file)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [ { "key": "file", "type": "file", "src": [] } ]
+            },
+            "url": "{{base_url}}/upload"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BE2 - Course (CRUD)",
+      "item": [
+        { "name": "GET semua course", "request": { "method": "GET", "url": "{{base_url}}/course" } },
+        { "name": "GET course by id", "request": { "method": "GET", "url": "{{base_url}}/course/1" } },
+        {
+          "name": "POST tambah course",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"category_id\": 2,\n  \"tutor_id\": 2,\n  \"title\": \"Belajar Figma dari Nol\",\n  \"slug\": \"belajar-figma-dari-nol\",\n  \"price\": 199000,\n  \"is_published\": true\n}" },
+            "url": "{{base_url}}/course"
+          }
+        },
+        {
+          "name": "PATCH ubah course by id",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"price\": 175000\n}" },
+            "url": "{{base_url}}/course/5"
+          }
+        },
+        { "name": "DELETE course by id", "request": { "method": "DELETE", "url": "{{base_url}}/course/5" } }
+      ]
+    },
+    {
+      "name": "BE2 - Lainnya",
+      "item": [
+        { "name": "GET categories", "request": { "method": "GET", "url": "{{base_url}}/categories" } },
+        { "name": "GET tutors", "request": { "method": "GET", "url": "{{base_url}}/tutors" } },
+        { "name": "GET users (password tersembunyi)", "request": { "method": "GET", "url": "{{base_url}}/users" } }
+      ]
+    },
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": "http://localhost:3000/health" }
+    }
+  ]
+}
